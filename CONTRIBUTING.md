@@ -38,6 +38,7 @@ Before opening a pull request, run the exact checks our GitHub Actions workflows
 
 ```bash
 npm run typecheck
+npm run lint
 npm test
 ```
 
