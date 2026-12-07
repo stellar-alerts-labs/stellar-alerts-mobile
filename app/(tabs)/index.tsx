@@ -14,6 +14,7 @@ import { useAuth } from '@/context/AuthContext';
 import { computeAssetBreakdown } from '@/lib/analytics';
 import { serializePaymentsToCsv } from '@/lib/csv';
 import { formatAssetAmount, formatRelativeTime } from '@/lib/format';
+import { parsePaymentMemo } from '@/lib/memo';
 import {
   countPaymentsByAsset,
   filterPayments,
@@ -186,36 +187,48 @@ export default function PaymentsTabScreen() {
           </View>
         ) : undefined
       }
-      renderItem={({ item }) => (
-        <Pressable
-          onPress={() =>
-            router.push({
-              pathname: '/payment/[id]',
-              params: {
-                id: item.id,
-                txHash: item.txHash,
-                fromAddress: item.fromAddress,
-                amount: String(item.amount),
-                asset: item.asset,
-                memo: item.memo ?? '',
-                receivedAt: item.receivedAt,
-              },
-            })
-          }
-          style={styles.paymentRow}
-        >
-          <View style={styles.paymentLeft}>
-            <Text style={styles.paymentAmount}>
-              +{formatAssetAmount(item.amount, item.asset)}
-            </Text>
-            <Text style={styles.paymentSender}>
-              From {truncateAddress(item.fromAddress)}
-            </Text>
-            {item.memo ? <Text style={styles.paymentMemo}>Memo: {item.memo}</Text> : null}
-          </View>
-          <Text style={styles.paymentTime}>{formatRelativeTime(item.receivedAt)}</Text>
-        </Pressable>
-      )}
+      renderItem={({ item }) => {
+        const parsedMemo = parsePaymentMemo(item.memo);
+        return (
+          <Pressable
+            onPress={() =>
+              router.push({
+                pathname: '/payment/[id]',
+                params: {
+                  id: item.id,
+                  txHash: item.txHash,
+                  fromAddress: item.fromAddress,
+                  amount: String(item.amount),
+                  asset: item.asset,
+                  memo: item.memo ?? '',
+                  receivedAt: item.receivedAt,
+                },
+              })
+            }
+            style={styles.paymentRow}
+          >
+            <View style={styles.paymentLeft}>
+              <View style={styles.amountRow}>
+                <Text style={styles.paymentAmount}>
+                  +{formatAssetAmount(item.amount, item.asset)}
+                </Text>
+                {parsedMemo.badgeLabel ? (
+                  <View style={styles.memoBadge}>
+                    <Text style={styles.memoBadgeText}>{parsedMemo.badgeLabel}</Text>
+                  </View>
+                ) : null}
+              </View>
+              <Text style={styles.paymentSender}>
+                From {truncateAddress(item.fromAddress)}
+              </Text>
+              {parsedMemo.cleanMemo ? (
+                <Text style={styles.paymentMemo}>Memo: {parsedMemo.cleanMemo}</Text>
+              ) : null}
+            </View>
+            <Text style={styles.paymentTime}>{formatRelativeTime(item.receivedAt)}</Text>
+          </Pressable>
+        );
+      }}
     />
   );
 }
@@ -325,7 +338,17 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   paymentLeft: { gap: 3, flex: 1, paddingRight: 8 },
+  amountRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   paymentAmount: { color: colors.emerald, fontSize: 16, fontWeight: '700' },
+  memoBadge: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: radii.pill,
+    backgroundColor: 'rgba(6,182,212,0.14)',
+    borderWidth: 1,
+    borderColor: colors.borderActive,
+  },
+  memoBadgeText: { color: colors.cyan, fontSize: 10, fontWeight: '700' },
   paymentSender: { color: colors.textSecondary, fontSize: 12 },
   paymentMemo: { color: colors.textMuted, fontSize: 11 },
   paymentTime: { color: colors.textMuted, fontSize: 12 },
