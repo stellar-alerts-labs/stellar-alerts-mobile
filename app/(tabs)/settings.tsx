@@ -17,13 +17,15 @@ import {
   SUPPORTED_CURRENCIES,
   type DisplayCurrency,
 } from '@/lib/currency';
+import { resolveStellarNetwork } from '@/lib/explorer';
 import { colors, radii } from '@/lib/theme';
 
 const CURRENCY_STORE_KEY = 'stellar_alerts_display_currency';
 
 export default function SettingsTabScreen() {
-  const { api, user, personalWorkspace, signOut, refreshProfile } = useAuth();
+  const { api, user, personalWorkspace, isDemoMode, signOut, refreshProfile } = useAuth();
   const router = useRouter();
+  const activeNetwork = resolveStellarNetwork(process.env.EXPO_PUBLIC_STELLAR_NETWORK);
 
   const [displayName, setDisplayName] = useState(user?.displayName ?? '');
   const [emailEnabled, setEmailEnabled] = useState(user?.notifyPrefs?.emailEnabled ?? true);
@@ -168,6 +170,26 @@ export default function SettingsTabScreen() {
 
       {statusMessage ? <Text style={styles.status}>{statusMessage}</Text> : null}
 
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Environment</Text>
+        <View style={styles.envRow}>
+          <Text style={styles.meta}>Data Source</Text>
+          <Text style={isDemoMode ? styles.envDemo : styles.envLive}>
+            {isDemoMode ? 'Demo Mode (In-Memory)' : 'Live Stellar Alerts API'}
+          </Text>
+        </View>
+        <View style={styles.envRow}>
+          <Text style={styles.meta}>Stellar Network</Text>
+          <Text style={styles.envValue}>
+            {activeNetwork === 'public' ? 'Public Mainnet' : 'Testnet'}
+          </Text>
+        </View>
+        <View style={styles.envRow}>
+          <Text style={styles.meta}>Workspace ID</Text>
+          <Text style={styles.envValue}>{personalWorkspace?.id ?? 'personal'}</Text>
+        </View>
+      </View>
+
       <Pressable onPress={handleSignOut} style={styles.signOutBtn}>
         <Text style={styles.signOutText}>Sign Out</Text>
       </Pressable>
@@ -233,6 +255,10 @@ const styles = StyleSheet.create({
   currencyChipText: { color: colors.textSecondary, fontSize: 12, fontWeight: '700' },
   currencyChipTextActive: { color: colors.cyan },
   status: { color: colors.emerald, fontSize: 13, textAlign: 'center' },
+  envRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  envValue: { color: colors.textPrimary, fontSize: 12, fontWeight: '600' },
+  envDemo: { color: colors.cyan, fontSize: 12, fontWeight: '700' },
+  envLive: { color: colors.emerald, fontSize: 12, fontWeight: '700' },
   signOutBtn: {
     backgroundColor: colors.dangerBg,
     borderRadius: radii.md,
