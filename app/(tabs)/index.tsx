@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useAuth } from '@/context/AuthContext';
+import { computeAssetBreakdown } from '@/lib/analytics';
 import { serializePaymentsToCsv } from '@/lib/csv';
 import { formatAssetAmount, formatRelativeTime } from '@/lib/format';
 import {
@@ -36,6 +37,7 @@ export default function PaymentsTabScreen() {
   const [assetFilter, setAssetFilter] = useState<AssetFilter>('ALL');
 
   const assetCounts = useMemo(() => countPaymentsByAsset(payments), [payments]);
+  const assetBreakdown = useMemo(() => computeAssetBreakdown(payments), [payments]);
   const filteredPayments = useMemo(
     () => filterPayments(payments, { query: searchQuery, asset: assetFilter }),
     [payments, searchQuery, assetFilter],
@@ -96,6 +98,19 @@ export default function PaymentsTabScreen() {
               <Text style={styles.statValue}>{summary.totalPayments}</Text>
             </View>
           </View>
+
+          {assetBreakdown.length > 0 ? (
+            <View style={styles.breakdownRow}>
+              {assetBreakdown.map((bucket) => (
+                <View key={bucket.asset} style={styles.breakdownPill}>
+                  <Text style={styles.breakdownAmount}>
+                    {formatAssetAmount(bucket.totalAmount, bucket.asset)}
+                  </Text>
+                  <Text style={styles.breakdownCount}>{bucket.count} tx</Text>
+                </View>
+              ))}
+            </View>
+          ) : null}
 
           {wallets.length === 0 ? (
             <View style={styles.emptyCard}>
@@ -221,6 +236,20 @@ const styles = StyleSheet.create({
   },
   statLabel: { color: colors.textSecondary, fontSize: 12, fontWeight: '600' },
   statValue: { color: colors.textPrimary, fontSize: 20, fontWeight: '800' },
+  breakdownRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  breakdownPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radii.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  breakdownAmount: { color: colors.textPrimary, fontSize: 12, fontWeight: '700' },
+  breakdownCount: { color: colors.textMuted, fontSize: 11 },
   emptyCard: {
     backgroundColor: colors.surface,
     borderRadius: radii.xl,
