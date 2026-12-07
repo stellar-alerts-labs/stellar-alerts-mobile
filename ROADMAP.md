@@ -9,14 +9,16 @@
 - [x] 3-tab Personal UX (`Payments`, `Wallets`, `Settings`) + 1-click Telegram connect
 
 ## Milestone 2 — Freelancer Payments & Wallet UX (In Progress)
-- [x] Search & asset filter chips (`ALL`, `XLM`, `USDC`, `OTHER`) on Payments tab
+- [x] Search, asset filter chips (`ALL`, `XLM`, `USDC`, `OTHER`), and multi-asset volume breakdown on Payments tab
 - [x] Payment detail screen (`/payment/[id]`) with Stellar Expert link & Share Receipt
 - [x] RFC 4180 CSV payment export with spreadsheet formula-injection protection
-- [x] Wallets pull-to-refresh, skeleton loading, inline rename, share key, and live Synced/Syncing ingestion badge
+- [x] Wallets pull-to-refresh, skeleton loading, inline rename, share key, SEP-0007 `web+stellar:pay` URI parser/builder, `S...` secret seed guard, and live Synced/Syncing ingestion badge
+- [x] Stellar Horizon account balance parser (`src/lib/horizon.ts`), WebSocket backoff/dedup (`src/lib/realtime.ts`), and versioned offline cache (`src/lib/cache.ts`)
+- [x] ESLint v9 flat config enforced in GitHub Actions CI + Security workflow
 - [x] Persisted Display Currency selector (`XLM`, `USD`, `EUR`, `GBP`, `NGN`) & platform-guarded haptics helper
 - [ ] Expo Push Notifications registration & foreground/background notification handling
-- [ ] Real-time WebSocket (`/ws`) live payment feed & toast banner
-- [ ] QR code scanner (`expo-camera`) for adding watch-only `G...` wallets & SEP-0007 URIs
+- [ ] Live WebSocket (`/ws`) connection wired to `src/lib/realtime.ts` & incoming toast banner
+- [ ] QR code scanner (`expo-camera`) wired to `parseSep0007OrAddress`
 - [ ] Tab bar vector icons (`@expo/vector-icons`) & active indicator polish
 
 ## Milestone 3 — Offline, Live Fiat Rates & Biometric Security (Drips Wave)

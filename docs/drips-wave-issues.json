@@ -277,24 +277,24 @@
   },
   {
     "id": 12,
-    "title": "[FEAT]: Add ESLint Flat Config & CI Lint Gate",
-    "category": "Tooling / DX",
+    "title": "[FEAT]: Display Live Horizon Account Balances on Wallet Cards",
+    "category": "Mobile / Stellar",
     "milestone": "Milestone 2 – Native Alerts",
     "complexity": "Trivial",
     "estimatedPoints": 100,
-    "labels": ["chore", "dx", "good first issue"],
-    "summary": "Add eslint.config.mjs with TypeScript & React Hooks rules and enable npm run lint in .github/workflows/ci.yml.",
-    "background": "package.json already defines a lint script, and CI currently runs typecheck + vitest.",
-    "problemStatement": "ESLint v9 flat config is not yet configured, so lint checks are not enforced in PRs.",
-    "proposedSolution": "Add eslint.config.mjs using typescript-eslint and wire npm run lint into .github/workflows/ci.yml.",
+    "labels": ["enhancement", "stellar", "good first issue"],
+    "summary": "Wire fetchHorizonAccountOverview from src/lib/horizon.ts into app/(tabs)/wallets.tsx to show each watched wallet's live XLM and USDC balance or an 'Unfunded' badge.",
+    "background": "src/lib/horizon.ts already implements Horizon balance parsing and 404 unfunded detection with full unit tests.",
+    "problemStatement": "Wallet cards show sync status and public key, but do not yet surface the wallet's current Horizon balances.",
+    "proposedSolution": "Fetch balances lazily per wallet when not in Demo Mode (or show seeded demo balances) and render compact asset balance pills under the wallet public key.",
     "filesLikelyAffected": [
-      "eslint.config.mjs",
-      ".github/workflows/ci.yml",
-      "package.json"
+      "app/(tabs)/wallets.tsx",
+      "src/lib/horizon.ts"
     ],
     "acceptanceCriteria": [
-      "npm run lint exits with 0 across app/ and src/",
-      "GitHub Actions CI runs lint, typecheck, and test on every PR"
+      "Displays native XLM and top asset balances per watched wallet",
+      "Shows a clear 'Unfunded on Testnet/Mainnet' pill when Horizon returns 404",
+      "Gracefully hides balances on transient Horizon network errors"
     ],
     "testingRequirements": [
       "Verify npm run lint, npm run typecheck, and npm test all pass"
