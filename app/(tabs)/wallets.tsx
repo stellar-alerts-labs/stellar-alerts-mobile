@@ -13,7 +13,8 @@ import {
 import { WalletSkeleton } from '@/components/WalletSkeleton';
 import { useAuth } from '@/context/AuthContext';
 import { formatRelativeTime } from '@/lib/format';
-import { isValidStellarPublicKey, truncateAddress } from '@/lib/strkey';
+import { buildSep0007PayUri, parseSep0007OrAddress } from '@/lib/sep0007';
+import { truncateAddress } from '@/lib/strkey';
 import { colors, radii } from '@/lib/theme';
 import type { Wallet, WalletIngestionStatus } from '@/types/api';
 
@@ -65,14 +66,16 @@ export default function WalletsTabScreen() {
   }, [loadWallets]);
 
   const handleAdd = async () => {
-    if (!isValidStellarPublicKey(publicKey)) {
-      setError('Enter a valid 56-character Stellar public key starting with G.');
+    const parsed = parseSep0007OrAddress(publicKey);
+    if (!parsed.ok || !parsed.request) {
+      setError(parsed.error ?? 'Enter a valid 56-character Stellar public key starting with G.');
       return;
     }
     setSubmitting(true);
     setError(null);
     try {
-      await api.addWallet(publicKey, label);
+      const resolvedLabel = label.trim() || parsed.request.memo || undefined;
+      await api.addWallet(parsed.request.destination, resolvedLabel);
       setPublicKey('');
       setLabel('');
       await loadWallets();
@@ -140,7 +143,9 @@ export default function WalletsTabScreen() {
       ListHeaderComponent={
         <View style={styles.formCard}>
           <Text style={styles.heading}>Add Watch-Only Wallet</Text>
-          <Text style={styles.hint}>Only public keys (G...) are accepted. Secret keys are never stored.</Text>
+          <Text style={styles.hint}>
+            Paste a public key (G...) or SEP-0007 web+stellar:pay URI. Secret seeds (S...) are blocked.
+          </Text>
 
           <TextInput
             value={publicKey}
