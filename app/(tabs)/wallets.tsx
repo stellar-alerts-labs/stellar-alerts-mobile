@@ -93,6 +93,17 @@ export default function WalletsTabScreen() {
     });
   };
 
+  const handleSharePaymentRequest = async (wallet: Wallet) => {
+    const uri = buildSep0007PayUri({
+      destination: wallet.publicKey,
+      memo: wallet.label || undefined,
+    });
+    await Share.share({
+      title: 'Stellar Payment Request (SEP-0007)',
+      message: `Pay ${wallet.label || 'my Stellar wallet'}:\n${uri}`,
+    });
+  };
+
   const handleSaveRename = async (walletId: string) => {
     if (!editingLabel.trim() || savingRename) return;
     setSavingRename(true);
@@ -244,6 +255,9 @@ export default function WalletsTabScreen() {
                 {truncateAddress(item.publicKey, 8, 6)}
               </Text>
               <View style={styles.actionsRow}>
+                <Pressable onPress={() => handleSharePaymentRequest(item)} style={styles.requestBtn}>
+                  <Text style={styles.requestBtnText}>Request Pay</Text>
+                </Pressable>
                 <Pressable onPress={() => handleShareAddress(item)} style={styles.actionBtn}>
                   <Text style={styles.actionBtnText}>Share Key</Text>
                 </Pressable>
@@ -323,7 +337,16 @@ const styles = StyleSheet.create({
   statusSyncedText: { color: colors.emerald },
   statusPendingText: { color: colors.cyan },
   walletKey: { color: colors.cyan, fontSize: 12 },
-  actionsRow: { flexDirection: 'row', gap: 8, marginTop: 6 },
+  actionsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
+  requestBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: radii.md,
+    backgroundColor: 'rgba(6,182,212,0.14)',
+    borderWidth: 1,
+    borderColor: colors.borderActive,
+  },
+  requestBtnText: { color: colors.cyan, fontSize: 12, fontWeight: '700' },
   actionBtn: {
     paddingHorizontal: 10,
     paddingVertical: 6,
