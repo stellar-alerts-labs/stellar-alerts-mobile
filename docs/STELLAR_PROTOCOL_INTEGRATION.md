@@ -24,5 +24,8 @@
 - Resolves `https://horizon-testnet.stellar.org` and `https://horizon.stellar.org` based on `EXPO_PUBLIC_STELLAR_NETWORK`.
 - Parses `native` (`XLM`) and `credit_alphanum4`/`credit_alphanum12` (`USDC`, `EURC`, etc.) balances, filters out `liquidity_pool_shares`, and handles unfunded (`404`) accounts gracefully.
 
-## 5. Stellar Expert Verification Links (`src/lib/explorer.ts`)
+## 5. SEP-0002 Federation Resolver (`src/lib/federation.ts`)
+- Parses `name*domain.com` federation addresses, fetches `https://{domain}/.well-known/stellar.toml`, requires an HTTPS `FEDERATION_SERVER`, and verifies that the returned `account_id` is a valid Ed25519 `G...` public key.
+
+## 6. Stellar Expert Verification Links (`src/lib/explorer.ts`)
 - Builds network-aware transaction and account verification URLs (`https://stellar.expert/explorer/{testnet|public}/tx/{txHash}`), embedded in the Payment Detail screen and shareable client receipts (`src/lib/receipt.ts`).
